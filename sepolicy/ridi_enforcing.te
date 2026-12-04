@@ -44,3 +44,22 @@ binder_call(system_server, ridi_eink_defaults)
 allow ridi_eink_defaults settings_service:service_manager find;
 allow system_server ridi_eink_defaults:fd use;
 
+
+# --- 2026-11-30 audit of enforcing-user denials (.orchestrator/logs/selinux_audit_20261130) ---
+# ActivityManager moves apps between fore/background via set_sched_policy(),
+# which writes /proc/<pid>/timerslack_ns (kernel 4.9 supports it). Denied ~370
+# times for untrusted_app_25 (RIDI/Kyobo readers), so background apps kept a
+# foreground timer slack. Android 8.1 grants the same.
+allow system_server appdomain:file w_file_perms;
+# Not granted: system_server reading /mnt/media_rw/<uuid>/Android/data. AOSP
+# neverallows system_server on sdcard_type (system_server.te:689) by design.
+# bootanimation queries ISurfaceFlingerConfigs and fell back to defaults.
+# Android 8.1 makes bootanim a configstore client too.
+hal_client_domain(bootanim, hal_configstore)
+
+# Wi-Fi HAL loads (finit_module, /vendor/lib/modules/8189fs.ko) and unloads
+# (delete_module) the RTL8189FS driver on Wi-Fi on/off, like stock 4.4. Without
+# this rmmod always failed ("Failed to unload WiFi driver") and the chip stayed
+# powered with Wi-Fi off.
+allow hal_wifi_default self:capability sys_module;
+allow hal_wifi_default vendor_file:system module_load;

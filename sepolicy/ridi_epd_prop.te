@@ -1,0 +1,11 @@
+# sys.ridi.epd.full_refresh_seq (see property_contexts). A dedicated type so
+# SystemUI can request a panel refresh without being able to set every
+# sys.* / persist.sys.* system_prop.
+type ridi_epd_refresh_prop, property_type;
+
+set_prop(system_server, ridi_epd_refresh_prop)
+set_prop(surfaceflinger, ridi_epd_refresh_prop)
+set_prop(platform_app, ridi_epd_refresh_prop)
+
+# adb shell getprop, for checking the serial.
+get_prop(shell, ridi_epd_refresh_prop)

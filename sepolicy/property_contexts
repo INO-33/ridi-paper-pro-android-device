@@ -1,0 +1,7 @@
+# One-shot full GC16 panel refresh serial. SystemUI's navigation-bar refresh
+# key (platform_app), system_server (RidiAppRefreshController,
+# PhoneWindowManager) and SurfaceFlinger (wake refresh) increment it; gralloc,
+# inside SurfaceFlinger, consumes it. Under the stock sys. -> system_prop rule
+# platform_app cannot set it, and in enforcing user builds
+# SystemProperties.set() then throws and SystemUI crashes.
+sys.ridi.epd.full_refresh_seq   u:object_r:ridi_epd_refresh_prop:s0

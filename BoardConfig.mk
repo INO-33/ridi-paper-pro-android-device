@@ -38,7 +38,7 @@ endif
 # selects ttymxc0; NTX appends mem=1018M; default console loglevel is 7.
 BOARD_BOOTLOADER_CMDLINE_LIMIT := 240
 BOARD_KERNEL_CMDLINE := console=ttymxc0,115200 init=/init \
-    consoleblank=0 no_console_suspend \
+    consoleblank=0 \
     androidboot.hardware=E70Q10 video=mxcepdcfb:ED078KH1,bpp=16 \
     panic=10 oops=panic
 
@@ -49,6 +49,9 @@ BOARD_KERNEL_CMDLINE += firmware_class.path=/vendor/firmware
 
 ifneq ($(TARGET_BUILD_VARIANT),user)
 BOARD_KERNEL_CMDLINE += androidboot.selinux=permissive
+# Keep the serial console alive across suspend only for debugging builds; on
+# user builds the UART suspends with everything else.
+BOARD_KERNEL_CMDLINE += no_console_suspend
 endif
 
 # RAM/SD bring-up images. These values do not describe the stock eMMC layout.
@@ -80,7 +83,7 @@ WPA_SUPPLICANT_VERSION := VER_0_8_X
 BOARD_HOSTAPD_DRIVER := NL80211
 WIFI_DRIVER_MODULE_PATH := "/vendor/lib/modules/8189fs.ko"
 WIFI_DRIVER_MODULE_NAME := "8189fs"
-WIFI_DRIVER_MODULE_ARG := "rtw_power_mgnt=0 rtw_enusbss=0"
+WIFI_DRIVER_MODULE_ARG := "rtw_power_mgnt=1 rtw_enusbss=0"
 
 TARGET_RECOVERY_FSTAB := device/ridi/e70q10/fstab.E70Q10
 TARGET_BOARD_KERNEL_HEADERS := device/fsl/common/kernel-headers

@@ -70,9 +70,20 @@ PRODUCT_PACKAGES += \
     power.default \
     librs_jni
 
+# exFAT SD cards (SDXC, 64 GB and up ship exFAT): vold runs fsck.exfat before
+# mounting with the in-kernel exfat driver (CONFIG_EXFAT_FS).
+PRODUCT_PACKAGES += fsck.exfat
+
 # Ship the complete stock sleep-image collection inside the read-only system image.
 PRODUCT_COPY_FILES += $(foreach image,$(wildcard device/ridi/e70q10/sleep/*),$(image):system/usr/sleep/$(notdir $(image)))
 PRODUCT_COPY_FILES += device/ridi/e70q10/preferred-apps.xml:system/etc/preferred-apps/ridi-home.xml
 
 # Defaults for fresh userdata; an explicitly saved timezone remains authoritative.
 PRODUCT_PROPERTY_OVERRIDES += persist.sys.timezone=Asia/Seoul
+
+# Wi-Fi power save (LPS) only while the screen is off and the "Wi-Fi off during
+# sleep" option is not used (WifiStateMachine, init.E70Q10.rc rtw_power_mgnt=1).
+PRODUCT_PROPERTY_OVERRIDES += ro.ridi.wifi.screen_off_ps=true
+# No Wi-Fi scans while the screen is off (WifiConnectivityManager); the screen
+# coming on scans immediately.
+PRODUCT_PROPERTY_OVERRIDES += ro.ridi.wifi.no_sleep_scan=true

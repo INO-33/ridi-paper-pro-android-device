@@ -6,3 +6,8 @@ genfscon sysfs /class/leds u:object_r:sysfs_leds:s0
 
 # lm3630a frontlight (brightness/color) written by Settings and system_server.
 genfscon sysfs /devices/soc0/soc/2100000.aips-bus/21a4000.i2c/i2c-0/0-0038/backlight u:object_r:sysfs_ridi_frontlight:s0
+
+# exFAT SD cards (in-kernel exfat driver). Labelled vfat so the existing
+# vold / sdcardd / app rules for FAT SD cards apply unchanged, as imx6 already
+# does for fuseblk. Android 9 later added a separate exfat type.
+genfscon exfat / u:object_r:vfat:s0

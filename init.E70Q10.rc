@@ -29,10 +29,13 @@ on post-fs
     # kernel build picks up the defconfig change.
     write /sys/block/zram0/comp_algorithm lz4
     swapon_all /fstab.E70Q10
-    # The RTL8189FTV is an SDIO device. Load its vendor module before Android's
-    # Wi-Fi services start so WifiNative can discover wlan0.
-    insmod /vendor/lib/modules/8189fs.ko rtw_power_mgnt=0 rtw_enusbss=0
-    setprop wlan.driver.status ok
+    # The RTL8189FTV (SDIO) driver is no longer loaded here. Like stock 4.4,
+    # the Wi-Fi HAL insmods /vendor/lib/modules/8189fs.ko on Wi-Fi on and
+    # rmmods it on Wi-Fi off; with no driver bound, cap-power-off-card cuts
+    # WIFI_3V3 and holds WIFI_RST. Module args are WIFI_DRIVER_MODULE_ARG in
+    # BoardConfig.mk: rtw_power_mgnt=1 only makes LPS possible, and
+    # WifiStateMachine enables it only while the screen is off
+    # (ro.ridi.wifi.screen_off_ps), so screen-on Wi-Fi stays in CAM.
 
 on post-fs-data
     start e70q10_wifi_prepare
